@@ -1,4 +1,12 @@
 # E-Commerce API Gateway
+
+## Browser operations console (opt-in)
+
+`BROWSER_SESSION_ENABLED=true` enables a separate browser-only security chain for `/bff/**`, `/oauth2/**`, and `/login/**`. The gateway acts as a confidential OIDC client: authorization code with PKCE, server-held OAuth tokens, an HttpOnly/SameSite session cookie, CSRF-protected logout, and token relay to the read-only catalog route. Existing bearer-token API routes remain separate.
+
+Set `AUTH_OIDC_CLIENT_SECRET` to the same non-committed value used by AuthenticationService's `AUTH_BOOTSTRAP_CLIENT_ENABLED=true` bootstrap client. Local defaults are issuer `http://localhost:8081`, gateway `http://localhost:8080`, catalog `http://localhost:8082`, and frontend `http://localhost:5173/`. For local HTTP only, set `BROWSER_COOKIE_SECURE=false`; leave it `true` with HTTPS. Production must supply HTTPS issuer/app URLs and a shared server-side session/authorized-client store before scaling the gateway beyond one instance. The current in-memory session is development-only.
+
+Browser endpoints: `GET /oauth2/authorization/platform-bff` starts sign-in; `GET /bff/session` returns authentication status plus a CSRF token (never an access token); `POST /bff/logout` requires `X-CSRF-TOKEN`; `GET /bff/catalog/products` relays the server-held access token and requires `catalog.read`. See [browser session decision](docs/adr/0001-browser-session-boundary.md).
 A robust and scalable API Gateway serving as the central entry point for the e-commerce microservices architecture. This gateway handles routing, load balancing, authentication, and provides a unified interface for client applications to interact with various backend services.
 ## Table of Contents
 - [Linked Microservices](#linked-microservices)
